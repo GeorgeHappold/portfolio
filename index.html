@@ -2,7 +2,6 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <!-- FIX 1: viewport-fit=cover lets the page draw into the notch / rounded-corner areas in landscape -->
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>George Happold | Computer Science Portfolio</title>
 
@@ -43,7 +42,6 @@
     /* ---------- Page basics ---------- */
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
-    /* FIX 2: fallback colour so no white ever shows at the screen edges */
     html { background: #1b2a5c; }
     body {
       font-family: Nunito, system-ui, sans-serif;
@@ -69,7 +67,6 @@
       position: fixed; top: 0; left: 0; right: 0; z-index: 3;
       display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap;
       padding: 10px;
-      /* FIX 3: keep the tabs and switch clear of the notch in landscape */
       padding-left: max(10px, env(safe-area-inset-left));
       padding-right: max(10px, env(safe-area-inset-right));
     }
@@ -140,6 +137,31 @@
       font-size: 12px; font-weight: 700;
       padding: 1px 8px; margin: 2px 3px 2px 0;
     }
+    /* ---------- Photo of me (Home page) ----------
+       Save your photo as assets/photo.jpg. Until it exists, the dashed placeholder shows instead. */
+    .portrait {
+      float: right; position: relative;
+      width: 150px; height: 150px;
+      margin: 0 0 12px 18px;
+      background: var(--paper);
+      border: 4px solid var(--edge);
+      box-shadow: 0 0 0 4px var(--wood);
+      overflow: hidden;
+    }
+    .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .portrait .ph-text {                 /* placeholder text, hidden behind the photo once it loads */
+      position: absolute; inset: 6px; display: flex; align-items: center; justify-content: center;
+      text-align: center; font: 11px Silkscreen, monospace; line-height: 1.4;
+      border: 2px dashed var(--edge); opacity: .7;
+    }
+
+    /* Bigger photo that sits underneath the text (Contact page) */
+    .portrait.wide {
+      float: none; clear: both;
+      width: min(100%, 460px); height: auto; aspect-ratio: 4 / 3;
+      margin: 20px 0 6px;
+    }
+
     .proj { border-left: 6px solid var(--leaf); padding-left: 14px; margin: 1.2em 0; }   /* one project entry */
     .proj h3 { margin-top: 0; }
 
@@ -166,6 +188,8 @@
       .knob { width: 20px; height: 20px; }
       :root[data-theme="dark"] .knob { transform: translateX(22px); }
       main { padding: 16px; }
+      .portrait { width: 96px; height: 96px; margin-left: 12px; }
+      .portrait.wide { width: 100%; height: auto; margin-left: 0; }
       h1 { font-size: 24px; }
       h2 { font-size: 18px; }
       h3 { font-size: 15px; }
@@ -199,6 +223,11 @@
 
   <!-- ===== HOME ===== -->
   <section id="home">
+    <!-- Photo: save yours as assets/photo.jpg (square or portrait works best). Change the alt text if you like. -->
+    <div class="portrait">
+      <span class="ph-text">Your photo here</span>
+      <img src="assets/photo.jpg" alt="Photo of George Happold" onerror="this.remove()">
+    </div>
     <h1>Hi, I'm George Happold</h1>
     <p>I'm a second-year Computer Science student at the University of Sussex, with a predicted First and an 80% average. I'm looking for a placement year from Summer 2027, and I'm happy to relocate.</p>
     <p>I write software in Java, Python, C# and C++, and I like explaining technical ideas clearly. I also lead teams, usually against a deadline. The villagers below are part of this site: drag them around and see what they say to each other.</p>
@@ -209,7 +238,7 @@
     <p><b>Libraries &amp; Frameworks</b><br><span class="tag">JavaFX</span><span class="tag">ROS2</span><span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">SciPy</span><span class="tag">scikit-learn</span><span class="tag">LightGBM</span></p>
 
     <h2>Education</h2>
-    <p><b>BSc Computer Science with Industrial Placement Year</b>, University of Sussex, Sep 2025 to May 2029. Modules include Further Programming, Data Structures and Algorithms, Professional Skills, Databases, Compilers and Computer Architecture, and Design and Analysis of Algorithms.</p>
+    <p><b>BSc Computer Science and Artificial Intelligence</b>, University of Sussex, Sep 2025 to May 2029. Modules include Further Programming, Data Structures and Algorithms, Professional Skills, Databases, Compilers and Computer Architecture, and Design and Analysis of Algorithms.</p>
   </section>
 
   <!-- ===== PROJECTS ===== -->
@@ -217,33 +246,39 @@
     <h1>Projects</h1>
 
     <div class="proj">
+      <h3>OpenG1: open-source 3D-printable humanoid robot</h3>
+      <span class="tag">Computer vision</span><span class="tag">VLMs</span><span class="tag">3D printing</span>
+      <p>I'm part of a team making an open-source humanoid robot, based on the Unitree G1, printable on desktop printers. I'm building a vision-language model interface so users can prompt the robot to move, designed to plug in once the motion system is finished. <a href="https://open3dhumanoid.github.io/" target="_blank" rel="noopener">Visit the project website</a>.</p>
+    </div>
+
+    <div class="proj">
       <h3>Video-synced olfactory display</h3>
       <span class="tag">C++ (ESP32)</span><span class="tag">Python</span><span class="tag">Circuitry</span>
-      <p>I wanted to deliver smells in sync with video, so I read research on smell and taste interfaces and chose air-flow delivery over atomisers or electrical stimulation because it is safer and simpler. I built a four-channel scent display from an ESP32, a relay board and micro air pumps on a separate 5V supply. Each pump pushes air through a scent-soaked reservoir to a shared nozzle, and a fan clears leftover scent between cues. I wrote C++ firmware that takes serial commands (timed pulses, per-channel control, status checks), plus a Python script using pyserial that triggers scents from a timestamped cue list as the video plays.</p>
+      <p>To sync scents to video playback, I built a four-channel ESP32 scent display. I wrote C++ firmware that handles timed pulses and per-channel control, plus a Python script using pyserial that fires scents from a timestamped cue list as the video plays. I demoed it with a one-minute video.</p>
     </div>
 
     <div class="proj">
       <h3>FPL points predictor and squad optimiser</h3>
       <span class="tag">Python</span><span class="tag">LightGBM</span><span class="tag">pandas</span><span class="tag">SciPy</span>
-      <p>Built a Python pipeline over 140,000+ player-gameweek records to predict Fantasy Premier League points, training a LightGBM model on form, minutes and team-strength features while making sure none of them leaked future information. Tested on unseen 2024-25 data, it raised rank correlation for regular starters from 0.30 to 0.38 compared with a recent-form baseline, and I removed a third-party feature that seemed to leak post-match information. I then turned squad selection and weekly transfers into a mixed-integer linear programme (SciPy) with budget, formation, club-limit and transfer-hit constraints, and backtested it over a full season.</p>
+      <p>I aimed to beat a recent-form baseline, so I trained a LightGBM model on 140,000+ player-gameweek records. It raised rank correlation for regular starters from 0.30 to 0.38 on unseen 2024-25 data, and I removed a third-party feature that leaked post-match information. I then formulated squad selection and transfers as a mixed-integer linear programme (SciPy) with budget, formation, club and transfer-hit constraints, and backtested it over a full season.</p>
     </div>
 
     <div class="proj">
       <h3>Global Design Challenge (Finalist)</h3>
-      <span class="tag">Team management</span><span class="tag">CAD</span>
-      <p>Led a team of five to design a communal garden with 3D-printed hydroponics, giving the Ladywood community in Birmingham access to fresh vegetables. We reached the global finals, where we showed a 3D-printed prototype and presented our idea to professional judges and other teams. The judges said the social side of the project came through strongly.</p>
+      <span class="tag">Team management</span><span class="tag">CAD</span><span class="tag">3D printing</span>
+      <p>Led a team of five to design a 3D-printed hydroponic communal garden providing fresh vegetables for the Ladywood community. We reached the global finals and presented a prototype to professional judges, who highlighted the project's social impact.</p>
     </div>
 
     <div class="proj">
       <h3>Rhythm game, HackSussex</h3>
       <span class="tag">Godot</span><span class="tag">Git</span><span class="tag">Team management</span>
-      <p>Built a rhythm game in Godot in 24 hours with a team of three. We split tasks through Git, fixed bugs under time pressure, finished before the deadline and presented the game to the judges, who were impressed by how well the music synced.</p>
+      <p>Built a rhythm game in Godot in 24 hours with a team of three, splitting tasks via Git and fixing bugs under time pressure. We delivered on time and the judges praised the game for its music sync.</p>
     </div>
 
     <div class="proj">
       <h3>CanSat</h3>
       <span class="tag">Python</span><span class="tag">Circuitry</span><span class="tag">CAD</span><span class="tag">Team management</span>
-      <p>Led a team of seven to design and build a model satellite for the CanSat competition, managing tasks and deadlines. I wrote Python scripts that collected and displayed air pressure, temperature and humidity, which we used on the day to draw our own conclusions about the upper atmosphere.</p>
+      <p>Led a team of seven, managing tasks and deadlines, to build a model satellite for the CanSat competition. I wrote Python scripts to log and display pressure, temperature and humidity, and we used the data to draw conclusions about the upper atmosphere.</p>
     </div>
 
     <p>More of my work is on <a href="https://github.com/GeorgeHappold" target="_blank" rel="noopener">GitHub</a>.</p>
@@ -255,15 +290,16 @@
 
     <h3>Peer Assisted Learning Tutor</h3>
     <p>University of Sussex</p>
-    <p>I run weekly drop-in sessions for first-year Computer Science students, helping them with topics like Data Structures and Algorithms and Maths. I'm also working with another tutor to build and teach a Unity/C# game development workshop. Students have very different skill levels, so we made it work for beginners and more experienced students alike, and five now attend regularly. The role has improved my time management and communication.</p>
+    <p>A paid position running weekly drop-in sessions for first-year Computer Science students, helping them with topics like Data Structures and Algorithms and Maths. I also co-designed and teach a Unity/C# game development workshop for students with different skill levels, and five now attend regularly.</p>
 
     <h3>Work Experience Internship</h3>
     <p>Opteran</p>
-    <p>Spent a week at a robotics company building navigation technology inspired by nature, writing robot code in Python and C++ using ROS2. I joined an agile team working towards a funding-round deadline, helped assemble hardware and circuits, then tested the robots on-site and in their testing suite.</p>
+    <p>Joined an agile team working to a funding-round deadline at a robotics company building navigation technology inspired by nature. I wrote ROS2 robot code in Python and C++, helped assemble hardware and circuits, and tested robots on-site. I also discovered a bug in the robot navigation that the team believed was fixed.</p>
 
     <h3>Programming and Robotics Mentor</h3>
     <p>St Marylebone School (volunteer)</p>
-    <p>Volunteered to teach programming and robotics to younger students at my school, helping them learn to code and build a robot. The team reached the national FTC robotics competition final.</p>
+    <p>Taught programming and robotics to younger students at my school, guiding them to build a robot that reached the national FTC final.</p>
+
   </section>
 
   <!-- ===== CONTACT ===== -->
@@ -276,6 +312,12 @@
       <li>LinkedIn: <a href="https://linkedin.com/in/georgehappold" target="_blank" rel="noopener">linkedin.com/in/georgehappold</a></li>
     </ul>
     <p><a href="Georges_CV.pdf">Download my CV (PDF)</a></p>
+
+    <!-- Photo 2: save yours as assets/photo2.jpg (landscape works best). Change the alt text if you like. -->
+    <div class="portrait wide">
+      <span class="ph-text">Your photo here</span>
+      <img src="assets/photo2.jpg" alt="Photo of George Happold" onerror="this.remove()">
+    </div>
   </section>
 
 </main>
